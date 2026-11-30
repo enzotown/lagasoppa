@@ -112,21 +112,10 @@
   function bubbla() { tone(520 + Math.random() * 320, 0.07, 0.05, 'sine', 900); }
 
   function say(text, avbryt) {
-    if (window.__rost && window.__rost(text, avbryt)) return;
-    if (!('speechSynthesis' in window)) return;
-    try {
-      if (avbryt) window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'sv-SE';
-      u.rate = 0.9;
-      u.pitch = 1.05;
-      var r = (window.speechSynthesis.getVoices() || []).filter(function (v) {
-        return /sv[-_]SE/i.test(v.lang) || /swedish|svenska/i.test(v.name);
-      })[0];
-      if (r) u.voice = r;
-      window.speechSynthesis.speak(u);
-    } catch (e) { /* tyst */ }
-  }
+  /* rösten är en inspelad mp3-fil (Shipholm TTS) – saknas den är appen tyst */
+  if (!text) return;
+  if (window.__rost && window.__rost(text)) return;
+}
 
   function efter(ms, fn) { G.timers.push({ t: ms / 1000, fn: fn }); }
 
@@ -336,9 +325,11 @@
     ctx.lineWidth = 1.5;
     var step = clamp(W / 12, 54, 110);
     for (var x = step; x < W; x += step) {
+      if (x < 84) continue;
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, L.tableTop); ctx.stroke();
     }
     for (var y = step; y < L.tableTop; y += step) {
+      if (y < 84) continue;
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
     ctx.restore();
@@ -455,7 +446,8 @@
 
   /* ---------------- receptkortet ---------------- */
   function drawRecept(t) {
-    var x = L.m, y = clamp(H * 0.008, 4, 10), w = W - 2 * L.m, h = L.topBar - y - 6;
+    var mx = Math.max(L.m, 80);
+    var x = mx, y = clamp(H * 0.008, 4, 10), w = W - 2 * mx, h = L.topBar - y - 6;
     if (G.fas === 'fest' || G.fas === 'intro') {
       return;
     }
@@ -579,7 +571,7 @@
 
     /* rubrik */
     var ty = L.topBar * 0.34;
-    textFit('Laga soppa', W / 2, ty, W - 2 * L.m, clamp(W * 0.105, 28, 62), COL.ink, 800);
+    textFit('Laga soppa', W / 2, ty, W - 2 * Math.max(L.m, 88), clamp(W * 0.105, 28, 62), COL.ink, 800);
     textFit('Dra sakerna ner i grytan', W / 2, ty + clamp(H * 0.055, 22, 42),
       W - 2 * L.m, clamp(W * 0.036, 13, 24), COL.muted, 700);
 
