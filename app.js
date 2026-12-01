@@ -114,7 +114,7 @@
   function say(text, avbryt) {
   /* rösten är en inspelad mp3-fil (Shipholm TTS) – saknas den är appen tyst */
   if (!text) return;
-  if (window.__rost && window.__rost(text)) return;
+  if (window.__rost && window.__rost(text, !!avbryt)) return;
 }
 
   function efter(ms, fn) { G.timers.push({ t: ms / 1000, fn: fn }); }
