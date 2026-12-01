@@ -129,7 +129,6 @@
       if (!Object.prototype.hasOwnProperty.call(ROST, k)) continue;
       (function (a) {
         if (!a) return;
-        if (inne === a) return;   /* appens mening spelar redan – rör den inte */
         a.volume = 0;
         var p = a.play();
         if (p && p.then) {
