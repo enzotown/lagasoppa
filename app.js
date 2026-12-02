@@ -71,7 +71,7 @@
     kort: [], fyll: [], drag: null, vald: null,
     skak: 0, fel: 0, kokT: 0, klarT: 0, tid: 0,
     timers: [], bubblor: [], gnistor: [], hits: [],
-    over: false, sagt: 0
+    over: false, sagt: 0, vanta: 0
   };
 
   /* ---------------- ljud ---------------- */
@@ -812,7 +812,7 @@
   function startaRunda() {
     G.fas = 'laga';
     G.steg = 0; G.lagt = 0; G.fel = 0; G.fyll = []; G.vald = null; G.drag = null;
-    G.skak = 0; G.sagt = 0;
+    G.skak = 0; G.sagt = 0; G.vanta = 0;
     var rec = SOPPOR[G.ri];
     G.kort = byggKort(rec.ing[0][0]);
     L.platser = platser(G.kort.length);
@@ -826,6 +826,7 @@
   function place(id) {
     if (G.fas !== 'laga' && G.fas !== 'fest') return;
     ac();
+    G.vanta = 0;
 
     if (G.fas === 'fest') {
       if (G.fyll.length >= 14) G.fyll.shift();
@@ -867,6 +868,7 @@
     G.steg++;
     G.lagt = 0;
     G.fel = 0;
+    G.sagt = 0; G.vanta = 0;
     if (G.steg >= rec.ing.length) { koka(); return; }
     var behov = rec.ing[G.steg];
     G.kort = byggKort(behov[0]);
@@ -971,12 +973,18 @@
     if (G.fas === 'kokar') G.kokT += dt;
 
     /* påminnelse */
-    if (G.fas === 'laga' && G.sagt < 1 && G.tid > 14 && G.lagt === 0) {
-      G.sagt = 1;
-      var rec = SOPPOR[G.ri], behov = rec.ing[G.steg];
-      say(stegText(behov[0], behov[1]), true);
+    /* påminnelse: en gång per steg, när barnet inte gjort något på 14 s.
+       (Förut nollställdes G.sagt varje bildruta och G.tid aldrig, så efter
+       14 s började meningen om i varje bildruta och klipptes av.) */
+    if (G.fas === 'laga') {
+      if (window.__rostTalar && window.__rostTalar()) G.vanta = 0;
+      else G.vanta += dt;
+      if (!G.sagt && G.vanta > 14 && G.lagt === 0) {
+        G.sagt = 1;
+        var rec = SOPPOR[G.ri], behov = rec.ing[G.steg];
+        say(stegText(behov[0], behov[1]), true);
+      }
     }
-    if (G.fas === 'laga') G.sagt = 0;
   }
 
   var forra = performance.now();
