@@ -16,6 +16,9 @@
 (function () {
   'use strict';
 
+  // Skolappar's snippet (kotten.js from skolappar.org) counts rounds for class mode; nothing else is sent
+  const report = (name, value) => window.skolappar?.event(name, value);
+
   var cv = document.getElementById('c');
   var ctx = cv.getContext('2d');
   var errs = [];
@@ -71,7 +74,8 @@
     kort: [], fyll: [], drag: null, vald: null,
     skak: 0, fel: 0, kokT: 0, klarT: 0, tid: 0,
     timers: [], bubblor: [], gnistor: [], hits: [],
-    over: false, sagt: 0, vanta: 0
+    over: false, sagt: 0, vanta: 0,
+    rattSteg: 0   /* steps of this soup done without a wrong thing */
   };
 
   /* ---------------- ljud ---------------- */
@@ -814,6 +818,8 @@
     G.fas = 'laga';
     G.steg = 0; G.lagt = 0; G.fel = 0; G.fyll = []; G.vald = null; G.drag = null;
     G.skak = 0; G.sagt = 0; G.vanta = 0;
+    G.rattSteg = 0;
+    report('round_start');   // a round = one soup
     var rec = SOPPOR[G.ri];
     G.kort = byggKort(rec.ing[0][0]);
     L.platser = platser(G.kort.length);
@@ -843,6 +849,7 @@
     var behov = rec.ing[G.steg];
     if (id !== behov[0]) {
       G.fel++;
+      report('hint');   // the wrong thing: the child tries again
       G.skak = 1;
       nej();
       say('Nej, den hör inte i soppan.', true);
@@ -866,6 +873,7 @@
   function nastaSteg() {
     if (G.fas !== 'laga') return;
     var rec = SOPPOR[G.ri];
+    if (G.fel === 0) G.rattSteg++;
     G.steg++;
     G.lagt = 0;
     G.fel = 0;
@@ -889,6 +897,7 @@
       if (G.fas !== 'kokar') return;
       G.fas = 'klar';
       G.klarT = 0;
+      report('round_done', Math.round(100 * G.rattSteg / SOPPOR[G.ri].ing.length));
       fanfar();
       for (var k = 0; k < 10; k++) {
         G.gnistor.push({
